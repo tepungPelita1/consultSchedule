@@ -4,9 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, TouchEvent as ReactTouchEvent } from 'react'
 import { HAPTIC, haptic, hapticWithFallback } from '@/lib/haptic'
 import type { TranslationKey } from '@/lib/i18n'
-import { interpolate, useI18n } from '@/lib/i18n'
+import { useI18n } from '@/lib/i18n'
 import { useTheme } from '@/lib/useTheme'
-import { cn, weekNumber } from '@/lib/utils'
+import { academicWeekLabel } from '@/lib/academicCalendar'
+import { cn } from '@/lib/utils'
 import type { ClassBlock, FreeBlock, WeekSlot, Weekday } from '@/lib/types'
 import { Cat } from './illustrations'
 
@@ -90,7 +91,6 @@ function FolderHeader({ weekStart, canPrev, canNext, onPrev, onNext, onToday }: 
   const locale = lang === 'ms' ? msLocale : enUS
   const monday = parseISO(weekStart)
   const title = format(monday, 'MMMM yyyy', { locale })
-  const weekNo = weekNumber(weekStart)
 
   return (
     <header className="folder">
@@ -124,7 +124,7 @@ function FolderHeader({ weekStart, canPrev, canNext, onPrev, onNext, onToday }: 
               onClick={onToday}
               aria-label={t('thisWeek')}
             >
-              {weekNo >= 1 ? interpolate(t('weekLabel'), { n: weekNo }) : t('thisWeek')}
+              {academicWeekLabel(weekStart, t) ?? t('thisWeek')}
             </button>
             <button
               type="button"

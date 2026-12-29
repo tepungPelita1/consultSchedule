@@ -9,7 +9,8 @@ import {
   useSetBookingStatus,
 } from '@/lib/useSchedule'
 import type { Booking, BookingStatus, Weekday } from '@/lib/types'
-import { cn, weekNumber } from '@/lib/utils'
+import { academicWeekLabel } from '@/lib/academicCalendar'
+import { cn, weekRangeLabel } from '@/lib/utils'
 
 const DAY_FULL: Record<Weekday, TranslationKey> = {
   1: 'monFull',
@@ -58,7 +59,7 @@ interface MadamPanelProps {
 }
 
 function MadamPanel({ weekStart, weeks, pin, onUnauthorized, onSelectWeek }: MadamPanelProps) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const bookings = useBookings(weekStart, pin)
   const bookingWeeks = useBookingWeeks(weeks)
   const allowlist = useAllowlist(pin)
@@ -104,7 +105,7 @@ function MadamPanel({ weekStart, weeks, pin, onUnauthorized, onSelectWeek }: Mad
   const weekTabLabel = (week: string) =>
     week === weeks[0]
       ? t('thisWeek')
-      : interpolate(t('weekLabel'), { n: weekNumber(week) })
+      : (academicWeekLabel(week, t) ?? weekRangeLabel(week, lang))
 
   return (
     <div className="madmam-panel">
