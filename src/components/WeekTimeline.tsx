@@ -6,7 +6,7 @@ import { HAPTIC, haptic, hapticWithFallback } from '@/lib/haptic'
 import type { TranslationKey } from '@/lib/i18n'
 import { useI18n } from '@/lib/i18n'
 import { useTheme } from '@/lib/useTheme'
-import { academicWeekLabel } from '@/lib/academicCalendar'
+import { academicWeekLabel, publicHoliday } from '@/lib/academicCalendar'
 import { cn } from '@/lib/utils'
 import type { ClassBlock, FreeBlock, WeekSlot, Weekday } from '@/lib/types'
 import { Cat } from './illustrations'
@@ -172,7 +172,7 @@ function WeekTimeline({
   onRemoveExtra,
   onCancelBooking,
 }: WeekTimelineProps) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const monday = parseISO(weekStart)
   const [today] = useState(() => new Date())
 
@@ -385,7 +385,9 @@ function WeekTimeline({
         {([1, 2, 3, 4, 5] as Weekday[]).map((day) => {
           const date = addDays(monday, day - 1)
           const isToday = isSameDay(date, today)
-          const dayClasses = classBlocks.filter((c) => c.day_of_week === day)
+          const holiday = publicHoliday(weekStart, day, lang)
+          // Cuti umum: kelas tak berjalan, jadi blok kelas diganti dengan nama cuti.
+          const dayClasses = holiday ? [] : classBlocks.filter((c) => c.day_of_week === day)
           const madamClasses = dayClasses.filter((c) => c.owner !== 'student')
           const studentClasses = dayClasses.filter((c) => c.owner === 'student')
           const twoLane = madamClasses.length > 0 && studentClasses.length > 0
@@ -433,6 +435,12 @@ function WeekTimeline({
                 <b>{getDate(date)}</b>
               </div>
               <div className={cn('trk', twoLane && 'two-lane')}>
+                {holiday && (
+                  <div className="blk holiday">
+                    <b>{holiday}</b>
+                    <span className="meta">{t('publicHoliday')}</span>
+                  </div>
+                )}
                 {[
                   // Kelas tetap dulu, kemudian kelas tambahan supaya ad-hoc
                   // (merah berjalur) terpapar penuh di atas lane sedia ada.

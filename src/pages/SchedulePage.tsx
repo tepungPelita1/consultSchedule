@@ -7,6 +7,7 @@ import LangToggle from '@/components/LangToggle'
 import MadamGate from '@/components/MadamGate'
 import MadamPanel from '@/components/ModMadam'
 import { FolderHeader, WeekTimeline } from '@/components/WeekTimeline'
+import { publicHoliday } from '@/lib/academicCalendar'
 import { interpolate, useI18n } from '@/lib/i18n'
 import { getBookableWeeks, getCurrentWeekStart, getMaxBookableWeekStart } from '@/lib/slots'
 import { useAddExtraClass, useRemoveExtraClass, useWeekView } from '@/lib/useSchedule'
@@ -36,7 +37,11 @@ function SchedulePage({ onShowRank }: SchedulePageProps) {
   const [selected, setSelected] = useState<FreeBlock | null>(null)
   const [cancelSlot, setCancelSlot] = useState<WeekSlot | null>(null)
 
-  const { slots, classBlocks, isLoading, error, refetch } = useWeekView(weekStart)
+  const { slots: weekSlots, classBlocks, isLoading, error, refetch } = useWeekView(weekStart)
+  // Cuti umum: buang slot kosong supaya tak boleh ditempah. Tempahan sedia ada kekal.
+  const slots = weekSlots.filter(
+    (s) => s.status !== 'available' || publicHoliday(weekStart, s.day_of_week, lang) === null,
+  )
   const addExtra = useAddExtraClass(weekStart)
   const removeExtra = useRemoveExtraClass(weekStart)
 

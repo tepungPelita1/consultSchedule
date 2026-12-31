@@ -536,6 +536,24 @@ html.theme-switching *::after {
 .kelas.std {
   color: var(--dark);
 }
+/* Cuti umum: satu blok penuh hari, ganti blok kelas dan slot kosong */
+.trk .blk.holiday {
+  left: 0;
+  right: 0;
+  margin: 0 4px;
+  padding: 6px 10px;
+  gap: 2px;
+  justify-content: center;
+  background: var(--peach);
+  overflow: visible; /* supaya teks boleh sticky bila board discroll di phone */
+}
+.trk .blk.holiday > * {
+  position: sticky;
+  left: 98px; /* lepas lajur hari (88px) */
+}
+.trk .blk.holiday b {
+  font-size: 13px;
+}
 /* Kelas ad-hoc (minggu itu sahaja) — merah berjalur, beza dari kelas tetap */
 .kelas.extra {
   background: repeating-linear-gradient(
@@ -1055,6 +1073,9 @@ html.theme-switching *::after {
 @media (max-width: 560px) {
   .row {
     grid-template-columns: 64px 1fr;
+  }
+  .trk .blk.holiday > * {
+    left: 74px;
   }
   .cat-btn {
     width: 80px;
